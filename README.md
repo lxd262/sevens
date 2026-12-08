@@ -1,6 +1,6 @@
 # Sevens
 
-Short quizzes for the start of class. Each prompt has many right answers. A less common answer scores more points. The site serves two courses at Newark Academy:
+Seven prompts before class. Every prompt has many right answers, and the rarer the answer, the more it scores. Built for two courses at Newark Academy:
 
 - **Computer Science (Java)**: 13 topics, in teaching order
 - **IB Computer Science SL**: 15 units, by syllabus code
@@ -9,26 +9,25 @@ Live site: https://lxd262.github.io/sevens/
 
 ## Using it in class
 
-- Each unit or topic has two or three quizzes. Each quiz has four prompts and takes about two minutes.
-- A quiz always has the same four prompts, so every student who plays "Loops, Quiz 2" sees the same prompts.
-- Link to a unit with `https://lxd262.github.io/sevens/#/u/cs-loops`. Link to one quiz with `https://lxd262.github.io/sevens/#/u/cs-loops/2`.
-- The **Random quiz** button on the home page gives a quiz from the selected course. It gives quizzes that the student has not played first.
-- At the end, **Copy result** copies the score so that a student can paste it into myNA.
-- Scores and streaks are saved in each student's browser only. The site collects nothing.
-- The timer is 30 seconds for each prompt. A student can change it to 60 seconds or turn it off on the unit page.
+- Name a unit or topic. Students open the site, pick it and play. Everyone who picks the same one on the same day gets the same seven prompts, in the same order.
+- Link straight to one: `https://lxd262.github.io/sevens/#/u/ib-a3-sql` (the id is in the address bar after you open a unit).
+- The **Random topic** (or **Random unit**) button on the home page opens one at random from the selected course.
+- At the end, **Copy result** puts the score on the clipboard so a student can paste it into myNA.
+- Scores, bests and streaks are saved in each student's browser only. Nothing is collected.
+- The timer is 30 seconds for each prompt. A student who needs more time can choose 60 seconds or no timer on the start screen.
 
 ## How scoring works
 
-| Level | Points |
+| Tier | Points |
 | --- | ---: |
-| The 7 (one for each prompt) | 100 |
+| The 7 (one hidden per prompt) | 100 |
 | Rare | 85 |
 | Sharp | 60 |
 | Solid | 30 |
 | Common | 10 |
 | Miss | 0 |
 
-The highest score for one quiz is 400. The first accepted answer is final. If an answer is not on the list, the student can try again until the time ends. If the spelling is close, the site asks "Did you mean ...?" and the student presses Enter to accept.
+The first accepted answer is locked in. An answer that is not on the list can be retried until the time runs out. A near miss in spelling gets a "Did you mean" that the student accepts with Enter.
 
 ## Editing the prompts
 
@@ -46,7 +45,7 @@ Prompts live in `data-cs.js` and `data-ib.js`. One prompt looks like this:
 - `x` lists tempting wrong answers with a one-line reason. They score nothing and the student can try again.
 - `exact: true` keeps symbols when matching. Use it for operators and code.
 - `Program counter (PC)` also accepts "Program counter" and "PC" without extra aliases.
-- A unit needs 8 prompts (two quizzes) or 12 prompts (three quizzes). The site deals the prompts into quizzes in turn: with 12 prompts, Quiz 1 gets prompts 1, 4, 7 and 10. To add a quiz to a unit, add four prompts.
+- A unit needs at least seven prompts. Every unit now has 8 or 12, and each day the site picks seven of them.
 
 After editing, run the checks:
 
@@ -54,14 +53,14 @@ After editing, run the checks:
 node tools/check.mjs
 ```
 
-It confirms that every prompt has one 7, that no two answers share an alias, that each answer matches itself, and that every unit has 8 or 12 prompts.
+It confirms that every prompt has one 7, that no two answers share an alias, and that each answer matches itself.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
 | `index.html`, `styles.css` | Page shell and the NA Computer Science design system, set for the web |
-| `engine.js` | Answer matching, quizzes, streaks |
+| `engine.js` | Answer matching, daily selection, streaks |
 | `app.js` | Screens, timer, saved progress |
 | `data-cs.js`, `data-ib.js` | The prompts |
 | `tools/check.mjs` | Checks for the prompts and the matching |

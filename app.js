@@ -6,21 +6,11 @@
   var COURSES = window.SEVENS_COURSES || [];
   var UNITS = E.compile(COURSES);
   var TIERS = E.TIERS;
-  var MAX = E.QUIZ * 100;
+  var MAX = E.ROUND * 100;
   var app = document.getElementById('app');
-  var KEY = 'sevens.v2';
+  var KEY = 'sevens.v1';
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-  // Every quiz in the site: {unit, n (1-based), prompts (indexes), id}
-  var QUIZZES = {};
-  Object.keys(UNITS).forEach(function (id) {
-    UNITS[id].quizzes = E.quizzes(UNITS[id]).map(function (idx, k) {
-      var q = { unit: UNITS[id], n: k + 1, prompts: idx, id: id + '/' + (k + 1) };
-      QUIZZES[q.id] = q;
-      return q;
-    });
-  });
 
   /* ---------- saved progress (this browser only) ---------- */
 
@@ -28,7 +18,7 @@
   function load() {
     if (mem) return mem;
     try { mem = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { mem = {}; }
-    mem.quiz = mem.quiz || {}; mem.days = mem.days || {};
+    mem.units = mem.units || {}; mem.days = mem.days || {};
     if (mem.timer === undefined) mem.timer = 30;
     return mem;
   }
@@ -51,18 +41,6 @@
   function courseById(id) { for (var i = 0; i < COURSES.length; i++) if (COURSES[i].id === id) return COURSES[i]; return null; }
   function streakText(n) { return 'Streak · ' + n + (n === 1 ? ' day' : ' days'); }
   function today() { return E.dateStr(new Date()); }
-  function courseQuizzes(course) {
-    var out = [];
-    course.groups.forEach(function (g) { g.units.forEach(function (u) { out = out.concat(u.quizzes); }); });
-    return out;
-  }
-  // A random quiz from the course. Quizzes that are not played yet come first.
-  function randomQuiz(course, notId) {
-    var st = load(), all = courseQuizzes(course).filter(function (q) { return q.id !== notId; });
-    var fresh = all.filter(function (q) { return !st.quiz[q.id]; });
-    var pool = fresh.length ? fresh : all;
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
 
   function bar(note) {
     return '<header class="bar"><div class="wrap"><a class="brand" href="#/">Sevens</a>' +
@@ -77,7 +55,7 @@
 
   /* ---------- timer ---------- */
 
-  var round = null;      // the quiz being played
+  var round = null;      // the round being played
   var tick = null;
   function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
 
@@ -88,9 +66,7 @@
     var st = load();
     var course = courseById(courseId) || courseById(st.course) || COURSES[0];
     st.course = course.id; save();
-    var n = E.streak(st.days, today());
-    var all = courseQuizzes(course);
-    var played = all.filter(function (q) { return st.quiz[q.id]; }).length;
+    var t = today(), n = E.streak(st.days, t);
 
     var tabs = COURSES.map(function (c) {
       return '<a class="tab' + (c.id === course.id ? ' is-on' : '') + '" href="#/' + c.id + '"' +
@@ -99,14 +75,14 @@
 
     var groups = course.groups.map(function (g) {
       var cards = g.units.map(function (u) {
-        var chips = u.quizzes.map(function (q) {
-          var rec = st.quiz[q.id];
-          return '<a class="chip' + (rec ? ' done' : '') + '" href="#/u/' + q.id + '">Quiz ' + q.n + (rec ? ' · ' + rec.best : '') + '</a>';
-        }).join('');
-        return '<div class="card">' +
+        var rec = st.units[u.id] || {};
+        var foot = [];
+        if (rec.best !== undefined) foot.push('Best ' + rec.best);
+        if (rec.days && rec.days[t] !== undefined) foot.push('<span class="dot" aria-hidden="true"></span>Played today');
+        return '<a class="card" href="#/u/' + u.id + '">' +
           '<span class="card-code">' + esc(u.code) + '</span>' +
-          '<h3><a href="#/u/' + u.id + '">' + esc(u.title) + '</a></h3><p>' + esc(u.covers) + '</p>' +
-          '<div class="chip-row">' + chips + '</div></div>';
+          '<h3>' + esc(u.title) + '</h3><p>' + esc(u.covers) + '</p>' +
+          '<span class="card-foot">' + (foot.join(' · ') || '&nbsp;') + '</span></a>';
       }).join('');
       return '<h2 class="group-title">' + esc(g.title) + '</h2><div class="grid">' + cards + '</div>';
     }).join('');
@@ -119,79 +95,71 @@
       '<header class="hero"><div class="wrap">' +
         '<p class="hero-kicker">Newark Academy · Computer Science</p>' +
         '<h1 class="hero-title">Sevens</h1>' +
-        '<p class="hero-sub">Short quizzes for the start of class. Each prompt has many right answers. A less common answer scores more points.</p>' +
+        '<p class="hero-sub">Seven prompts for the start of class. Each prompt has many right answers. A less common answer scores more points.</p>' +
       '</div></header>' +
       '<main class="wrap">' +
         '<div class="toolbar"><nav class="tabs" aria-label="Course">' + tabs + '</nav>' +
           '<span class="pill quiet">' + streakText(n) + '</span></div>' +
         '<div class="callout lucky"><div class="q-disc" aria-hidden="true">?</div>' +
-          '<div class="lucky-text"><p class="callout-text">Not sure which quiz to do?</p>' +
-            '<p>Get a random quiz from ' + esc(course.title) + '. You have played ' + played + ' of ' + all.length + ' quizzes.</p></div>' +
-          '<button class="btn" type="button" data-act="random" data-c="' + course.id + '">Random quiz</button></div>' +
+          '<div class="lucky-text"><p class="callout-text">Not sure which ' + esc(course.unitWord) + ' to do?</p>' +
+            '<p>Get a random ' + esc(course.unitWord) + ' from ' + esc(course.title) + '.</p></div>' +
+          '<button class="btn" type="button" data-act="random" data-c="' + course.id + '">Random ' + esc(course.unitWord) + '</button></div>' +
         '<p class="course-intro">' + esc(course.intro) + '</p>' +
         groups +
         '<section class="how" aria-labelledby="how-h">' +
           '<h2 class="group-title" id="how-h">How it works</h2>' +
           '<div class="steps">' +
-            '<div class="step"><h3>1. Pick a quiz</h3><p>Each ' + esc(course.unitWord) + ' has two or three quizzes. Each quiz has ' + E.QUIZ + ' prompts and takes about two minutes.</p></div>' +
+            '<div class="step"><h3>1. Pick your ' + esc(course.unitWord) + '</h3><p>All students who pick the same ' + esc(course.unitWord) + ' on the same day get the same seven prompts.</p></div>' +
             '<div class="step"><h3>2. Type one answer</h3><p>You have 30 seconds for each prompt. Your first accepted answer is final, so think before you press Enter.</p></div>' +
             '<div class="step"><h3>3. Look for the 7</h3><p>Each prompt has one answer that scores 100 points. That answer is called the 7. After each prompt you see every answer.</p></div>' +
           '</div>' +
-          '<div class="tier-row">' + tiers + '<span class="pair">The highest score for one quiz is ' + MAX + '.</span></div>' +
+          '<div class="tier-row">' + tiers + '<span class="pair">The highest score is ' + MAX + '.</span></div>' +
         '</section>' +
       '</main>' + footer();
     document.title = 'Sevens · ' + course.title;
   }
 
-  function renderUnit(unit, pickN) {
+  function renderIntro(unit) {
     stopTimer(); round = null;
-    var st = load();
-    // The quiz to show first: the one in the link, or the first quiz that is not played yet.
-    var first = null;
-    unit.quizzes.forEach(function (q) { if (!first && !st.quiz[q.id]) first = q; });
-    var featured = unit.quizzes[pickN - 1] || first || unit.quizzes[0];
-
+    var st = load(), t = today();
+    var rec = st.units[unit.id] || {};
+    var played = rec.days && rec.days[t] !== undefined;
     var opts = [[30, '30 seconds'], [60, '60 seconds'], [0, 'No timer']].map(function (o) {
       return '<button type="button" data-act="timer" data-v="' + o[0] + '" aria-pressed="' + (st.timer === o[0]) + '">' + o[1] + '</button>';
     }).join('');
-
-    var rows = unit.quizzes.map(function (q) {
-      var rec = st.quiz[q.id], on = q === featured;
-      return '<div class="quiz-row' + (on ? ' is-on' : '') + '">' +
-        '<div><p class="quiz-name">Quiz ' + q.n + '</p>' +
-          '<p class="quiz-meta">' + q.prompts.length + ' prompts · ' + (rec ? 'Your best score is ' + rec.best + ' out of ' + MAX : 'Not played yet') + '</p></div>' +
-        '<button class="btn' + (on ? '' : ' ghost') + '" type="button" data-act="start" data-q="' + q.id + '">' + (rec ? 'Play again' : 'Start') + '</button></div>';
-    }).join('');
+    var n = Math.min(E.ROUND, unit.prompts.length);
 
     app.innerHTML = bar(unit.course.title) +
       '<main class="wrap">' +
         '<p class="kicker">' + esc(unit.course.title) + ' · ' + esc(unit.code) + '</p>' +
         '<h1 class="title">' + esc(unit.title) + '</h1>' +
         '<p class="lead">' + esc(unit.covers) + '.</p>' +
-        '<div class="quiz-list">' + rows + '</div>' +
-        '<div class="setting"><p class="setting-label" id="tl">Time for each prompt</p>' +
-          '<div class="seg" role="group" aria-labelledby="tl">' + opts + '</div></div>' +
         '<ul class="rules">' +
-          '<li>Type one answer for each prompt and press Enter.</li>' +
+          '<li>There are ' + n + ' prompts. Type one answer for each prompt and press Enter.</li>' +
           '<li>A common answer scores 10 points. The best answer scores 100 points.</li>' +
           '<li>If your answer is not on the list, you can try again until the time ends.</li>' +
         '</ul>' +
+        '<div class="setting"><p class="setting-label" id="tl">Time for each prompt</p>' +
+          '<div class="seg" role="group" aria-labelledby="tl">' + opts + '</div></div>' +
+        (played ? '<p class="note">Your first score today: <strong>' + rec.days[t] + '</strong>. You can play again for practice. The prompts stay the same until tomorrow.</p>' : '') +
         '<div class="btn-row">' +
+          '<button class="btn" type="button" data-act="start" data-u="' + unit.id + '">' + (played ? 'Play again' : 'Start') + '</button>' +
           '<a class="btn plain" href="#/' + unit.course.id + '">All ' + esc(unit.course.unitWord) + 's</a>' +
-          '<button class="btn plain" type="button" data-act="random" data-c="' + unit.course.id + '" data-not="' + featured.id + '">Random quiz</button>' +
+          '<span class="pill quiet" style="align-self:center">Prompts for ' + niceDate(t) + '</span>' +
         '</div>' +
       '</main>' + footer();
     document.title = unit.title + ' · Sevens';
-    var b = app.querySelector('.quiz-row.is-on [data-act="start"]'); if (b) b.focus();
+    var b = app.querySelector('[data-act="start"]'); if (b) b.focus();
   }
 
-  function startRound(quiz) {
-    round = { quiz: quiz, unit: quiz.unit, order: quiz.prompts, i: 0, results: [], total: 0,
-      secs: load().timer, suggestion: null, lastInput: '' };
+  function startRound(unit) {
+    var t = today();
+    round = {
+      unit: unit, date: t, order: E.pick(unit, t), i: 0, results: [], total: 0,
+      secs: load().timer, suggestion: null, lastInput: ''
+    };
     renderAsk();
   }
-
-  function roundName() { return round.unit.title + ' · Quiz ' + round.quiz.n; }
 
   function progressHtml() {
     var out = '';
@@ -208,7 +176,7 @@
     round.suggestion = null; round.lastInput = '';
     var timed = round.secs > 0;
 
-    app.innerHTML = bar(roundName()) +
+    app.innerHTML = bar(round.unit.title) +
       '<main class="wrap">' +
         '<div class="play-head">' +
           '<p class="kicker">Prompt ' + (round.i + 1) + ' of ' + round.order.length + (p.code ? ' · ' + esc(p.code) : '') + '</p>' +
@@ -226,7 +194,7 @@
           '<button class="btn plain" type="button" data-act="pass">Skip this prompt</button>' +
         '</div>' +
       '</main>';
-    document.title = 'Prompt ' + (round.i + 1) + ' · ' + roundName() + ' · Sevens';
+    document.title = 'Prompt ' + (round.i + 1) + ' · ' + round.unit.title + ' · Sevens';
 
     var input = document.getElementById('in');
     input.focus();
@@ -310,7 +278,7 @@
       line = tierPill(0) + '<span>You skipped this prompt.</span><span class="pts">0</span>';
     }
 
-    app.innerHTML = bar(roundName()) +
+    app.innerHTML = bar(round.unit.title) +
       '<main class="wrap">' +
         '<div class="play-head"><p class="kicker">Prompt ' + (round.i + 1) + ' of ' + round.order.length + (p.code ? ' · ' + esc(p.code) : '') + '</p>' +
           '<span class="total">Score: ' + round.total + '</span></div>' +
@@ -327,15 +295,17 @@
 
   function renderResults() {
     stopTimer();
-    var st = load(), u = round.unit, q = round.quiz, t = today();
-    var rec = st.quiz[q.id] = st.quiz[q.id] || { plays: 0 };
+    var st = load(), u = round.unit, t = round.date;
+    var rec = st.units[u.id] = st.units[u.id] || { days: {} };
+    rec.days = rec.days || {};
+    var first = rec.days[t] === undefined;
+    if (first) rec.days[t] = round.total;
     var newBest = rec.best === undefined || round.total > rec.best;
-    var oldBest = rec.best;
     if (newBest) rec.best = round.total;
-    rec.plays += 1; rec.last = t;
+    rec.plays = (rec.plays || 0) + 1;
     st.days[t] = 1; save();
     var n = E.streak(st.days, t);
-    var next = u.quizzes[q.n] || null;   // the next quiz in this unit, if there is one
+    round.done = true;
 
     var rows = round.order.map(function (pi, k) {
       var p = u.prompts[pi], r = round.results[k];
@@ -349,32 +319,30 @@
 
     app.innerHTML = bar(u.course.title) +
       '<main class="wrap">' +
-        '<p class="kicker">' + esc(roundName()) + ' · ' + niceDate(t) + '</p>' +
+        '<p class="kicker">' + esc(u.title) + ' · ' + niceDate(t) + (first ? '' : ' · practice') + '</p>' +
         '<h1 class="title">Your result</h1>' +
         '<div class="score"><span class="score-num">' + round.total + '</span><span class="score-of">out of ' + MAX + '</span></div>' +
         '<div class="chips"><span class="pill quiet">' + streakText(n) + '</span>' +
-          '<span class="pill ' + (newBest ? 'tint' : 'quiet') + '">' +
-            (oldBest === undefined ? 'First time on this quiz' : (newBest ? 'New best score. Your old best was ' + oldBest : 'Your best score is ' + rec.best)) + '</span></div>' +
+          '<span class="pill ' + (newBest ? 'tint' : 'quiet') + '">' + (newBest ? 'New best score' : 'Your best score is ' + rec.best) + '</span>' +
+          (first ? '' : '<span class="pill quiet">Your first score today was ' + rec.days[t] + '</span>') + '</div>' +
         '<table class="data"><thead><tr><th>Prompt</th><th>Your answer</th><th class="hide-sm">Level</th><th class="num">Points</th><th class="hide-sm">The 7 was</th></tr></thead>' +
           '<tbody>' + rows + '</tbody></table>' +
         '<div class="btn-row">' +
-          (next ? '<button class="btn" type="button" data-act="start" data-q="' + next.id + '">Start quiz ' + next.n + '</button>'
-                : '<button class="btn" type="button" data-act="random" data-c="' + u.course.id + '" data-not="' + q.id + '">Random quiz</button>') +
-          '<button class="btn ghost" type="button" data-act="copy">Copy result</button>' +
-          '<button class="btn plain" type="button" data-act="start" data-q="' + q.id + '">Play again</button>' +
-          '<a class="btn plain" href="#/' + u.course.id + '">All ' + esc(u.course.unitWord) + 's</a>' +
+          '<button class="btn" type="button" data-act="copy">Copy result</button>' +
+          '<a class="btn ghost" href="#/' + u.course.id + '">Choose another ' + esc(u.course.unitWord) + '</a>' +
+          '<button class="btn plain" type="button" data-act="start" data-u="' + u.id + '">Play again</button>' +
+          '<span class="copied" id="copied" role="status"></span>' +
         '</div>' +
-        '<p class="copied" id="copied" role="status"></p>' +
       '</main>' + footer();
-    document.title = round.total + ' · ' + roundName() + ' · Sevens';
+    document.title = round.total + ' · ' + u.title + ' · Sevens';
     window.scrollTo(0, 0);
   }
 
   function resultText() {
     var u = round.unit;
-    var link = location.href.split('#')[0] + '#/u/' + round.quiz.id;
+    var link = location.href.split('#')[0] + '#/u/' + u.id;
     return 'Sevens · ' + u.course.title + '\n' +
-      u.title + ' (' + u.code + ') · Quiz ' + round.quiz.n + ' · ' + niceDate(today()) + '\n' +
+      u.title + ' (' + u.code + ') · ' + niceDate(round.date) + '\n' +
       round.total + ' / ' + MAX + ' · ' + round.results.map(function (r) { return r.pts; }).join(' · ') + '\n' + link;
   }
 
@@ -406,14 +374,15 @@
       var all = app.querySelectorAll('[data-act="timer"]');
       for (var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', String(all[i] === el));
     } else if (act === 'start') {
-      var q = QUIZZES[el.getAttribute('data-q')]; if (q) startRound(q);
+      var u = UNITS[el.getAttribute('data-u')]; if (u) startRound(u);
     } else if (act === 'random') {
-      var c = courseById(el.getAttribute('data-c'));
-      var pick = c && randomQuiz(c, el.getAttribute('data-not'));
-      if (pick) {
-        var target = '#/u/' + pick.id;
-        if (location.hash === target) route(); else location.hash = target;
-      }
+      // A random unit from the course. Units that are not played today come first.
+      var c = courseById(el.getAttribute('data-c')), st = load(), t = today(), list = [];
+      if (!c) return;
+      c.groups.forEach(function (g) { list = list.concat(g.units); });
+      var fresh = list.filter(function (x) { var r = st.units[x.id]; return !(r && r.days && r.days[t] !== undefined); });
+      var pool = fresh.length ? fresh : list;
+      location.hash = '#/u/' + pool[Math.floor(Math.random() * pool.length)].id;
     } else if (act === 'pass') {
       if (round) finishPrompt(-1, '', 'pass');
     } else if (act === 'next') {
@@ -426,8 +395,8 @@
 
   function route() {
     var h = (location.hash || '').replace(/^#\/?/, '');
-    var m = /^u\/([\w-]+)(?:\/(\d+))?$/.exec(h);
-    if (m && UNITS[m[1]]) { renderUnit(UNITS[m[1]], m[2] ? +m[2] : 0); }
+    var m = /^u\/([\w-]+)$/.exec(h);
+    if (m && UNITS[m[1]]) { renderIntro(UNITS[m[1]]); }
     else { renderHome(courseById(h) ? h : null); }
     window.scrollTo(0, 0);
   }
