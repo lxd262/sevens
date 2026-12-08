@@ -111,7 +111,13 @@
                 '2 " "|"|quotes|quotation marks|double quotes|speech marks',
                 '3 ,|comma|commas',
                 '4 [ ]|[|]|square brackets|brackets',
-                '5 .|dot|period|full stop~The dot operator: it reaches inside an object or a class, as in System.out.'] }
+                '5 .|dot|period|full stop~The dot operator: it reaches inside an object or a class, as in System.out.'] },
+              { c: 'Ch 2', q: 'State one thing that appears in the declaration `int total = 5;`.', a: [
+                '1 Type|int|data type|the type',
+                '1 Name|total|identifier|variable name|variable',
+                '2 Value|5|initial value|literal|the value',
+                '3 Assignment operator|=|equals|equals sign|assignment',
+                '5 Semicolon|;|semi colon~It ends the statement. Leave it out and the code will not compile.'] }
             ]
           },
           {
@@ -161,7 +167,13 @@
                 '2 Conversion character|f|type|conversion|the letter|data type|float',
                 '2 Percent sign|%|percent',
                 '4 Flag|flags',
-                '5 Width|8|field width|minimum width|total width~The 8: the least number of characters to print, padded with spaces.'] }
+                '5 Width|8|field width|minimum width|total width~The 8: the least number of characters to print, padded with spaces.'] },
+              { c: 'Ch 2', q: 'State one feature of the constant declaration `final double TAX_RATE = 0.07;`.', a: [
+                '1 final|the final keyword|final modifier',
+                '2 Capital letters|uppercase|all caps|uppercase name|capitals|upper case',
+                '3 A type|type|double|data type',
+                '4 A value given once|value|initial value|assigned once|0.07|initialized',
+                '5 Underscores between words|underscore|underscores|_|snake case~TAX_RATE: with no lower case, underscores mark where the words join.'] }
             ]
           },
           {
@@ -207,7 +219,11 @@
                 '1 Method name|name|the name',
                 '2 Parameters|arguments|parameter list|parameter types|what to pass in|inputs|parameter',
                 '3 Return type|what it returns|return value|returns|return',
-                '5 The class it belongs to|class|object|which class|which object|package|import|static or not~It decides how you call it: on an object such as name.length(), or on the class such as Math.sqrt(9).'] }
+                '5 The class it belongs to|class|object|which class|which object|package|import|static or not~It decides how you call it: on an object such as name.length(), or on the class such as Math.sqrt(9).'] },
+              { c: 'Ch 3', q: 'State one valid index of the String `"Java"`.', a: [
+                '1 1|one', '1 2|two', '3 0|zero|first',
+                '5 3|three|last|length - 1~The last index is length() − 1.'],
+                x: ['4|four|length~"Java" has length 4, so its last index is 3.', '-1|5~That index is out of range: valid indexes are 0 to 3.'] }
             ]
           },
           {
@@ -246,7 +262,11 @@
                 '5 null~The default for every object reference, including a String.'] },
               { c: 'Ch 4', q: 'State one reserved word you use when you write or use a class.', a: [
                 '1 class', '1 public', '1 private', '2 new', '2 return', '2 void', '3 static', '4 final', '4 null',
-                '5 this~Refers to the object whose method is running.'] }
+                '5 this~Refers to the object whose method is running.'] },
+              { c: 'Ch 4', q: 'State one benefit of making fields private.', a: [
+                '1 Outside code cannot change them directly|protection|protects the data|cannot be changed from outside|prevents direct access|data hiding|hides data|security|safe',
+                '2 Changes go through methods that can check them|validation|validate|control|mutators can check values|setters can check|control changes|prevents invalid values|invalid values',
+                '5 The inside can change without breaking other classes|can change implementation|flexibility|easier to change later|maintainability|hide implementation|implementation can change~Other classes only use the methods, so they do not care how the data is stored.'] }
             ]
           },
           {
@@ -294,7 +314,12 @@
                 '3 Exactly at the limit|boundary|at the limit|the limit|limit|exact balance|edge case|edge|boundary value|equal to the balance',
                 '4 Just below the limit|just below|one less|just under',
                 '4 Just above the limit|just above|one more|over the limit|just over|more than the balance|above the limit|too much',
-                '5 A very large value|very large|huge|extreme|large|max|maximum|extreme value|big number|largest~Far outside the normal range, to see what the method does at the extreme.'] }
+                '5 A very large value|very large|huge|extreme|large|max|maximum|extreme value|big number|largest~Far outside the normal range, to see what the method does at the extreme.'] },
+              { c: 'Ch 4', q: 'State one way a method can pass on or record its result.', a: [
+                '1 Return a value|return|return statement|returning',
+                '2 Print it|print|println|output|system.out.println|printing',
+                '4 Change the object passed in|modify the parameter object|change an object parameter|change the argument object',
+                '5 Change a field|change instance data|update a field|modify the object|change state|set a field|update instance variable|side effect~A mutator such as deposit() returns nothing, yet the balance is different afterwards.'] }
             ]
           },
           {
@@ -345,7 +370,13 @@
               { c: 'Ch 5', q: 'State one reserved word used in decisions and Boolean logic.', a: [
                 '1 if', '1 else', '2 true', '2 false',
                 '4+ switch|case|default|break',
-                '5 boolean~The type itself: a variable that holds true or false.'] }
+                '5 boolean~The type itself: a variable that holds true or false.'] },
+              { c: 'Ch 5', q: 'State one part of an if-else statement.', a: [
+                '1 Condition|boolean expression|boolean condition|test|the condition',
+                '2 if block|body|if body|true branch|then block|block|if branch|statement',
+                '3 else block|else|else branch|false branch|else body|else clause',
+                '4 Parentheses|()|round brackets',
+                '5 Braces|curly braces|{ }|{}|brackets~They group several statements into one block. Without them only the next statement belongs to the if.'] }
             ]
           },
           {
@@ -394,7 +425,11 @@
                 '2 count = count + 1|count = 1 + count',
                 '2 count += 1',
                 '5 ++count~Prefix increment. As a statement on its own it does the same as count++.'],
-                x: ['count + 1~That works out a value but never stores it. count does not change.', 'count =+ 1~=+ assigns positive 1. The operator is +=.'] }
+                x: ['count + 1~That works out a value but never stores it. count does not change.', 'count =+ 1~=+ assigns positive 1. The operator is +=.'] },
+              { c: 'Ch 6', q: 'State one value printed by `for (int i = 0; i < 4; i++) System.out.println(i);`.', a: [
+                '1 1|one', '1 2|two', '3 0|zero',
+                '5 3|three~The last value: the loop stops when i reaches 4.'],
+                x: ['4|four~When i is 4 the condition i < 4 is false, so the body does not run.'] }
             ]
           }
         ]
@@ -449,7 +484,12 @@
               { c: 'Ch 8', q: 'State one loop that can visit every element of an array.', a: [
                 '1 for loop|for|counted for',
                 '3 for-each loop|for each|foreach|enhanced for|for-each',
-                '5 while loop|while|do-while|do while~It works. You manage the index yourself, which is why for is the usual choice.'] }
+                '5 while loop|while|do-while|do while~It works. You manage the index yourself, which is why for is the usual choice.'] },
+              { c: 'Ch 8', q: 'State one thing a linear search method can return.', a: [
+                '1 The index|index|position|i|the position|index of the element',
+                '3 true or false|boolean|true|false|found or not',
+                '4 The element|the value|the object|element|value',
+                '5 -1|minus one|negative one~The usual signal for “not found”: no valid index is negative.'] }
             ]
           },
           {
@@ -490,7 +530,14 @@
                 '3 Removing while looping forwards|removing in a loop|skipping an element|remove while looping|removing while looping|skips elements|removing inside a for loop|concurrentmodificationexception|concurrent modification',
                 '4 Primitive type in the angle brackets|arraylist<int>|int instead of integer|primitive|primitives',
                 '4 Forgetting new|null|nullpointerexception|forgot new|null pointer|not creating the list|forgetting the import|import',
-                '5 Mixing up remove(int) and remove(Object)|remove(int)|remove index or value|remove by index or value|remove overload|wrong remove~On an ArrayList<Integer>, remove(3) deletes index 3, not the value 3.'] }
+                '5 Mixing up remove(int) and remove(Object)|remove(int)|remove index or value|remove by index or value|remove overload|wrong remove~On an ArrayList<Integer>, remove(3) deletes index 3, not the value 3.'] },
+              { c: 'Ch 5.6', q: 'State one thing you need in order to declare and create an ArrayList of names.', a: [
+                '1 The class name ArrayList|arraylist|class name|type',
+                '1 The variable name|names|variable name|name|variable',
+                '2 The type parameter|<string>|string|angle brackets|element type|type parameter|generic type|<>',
+                '3 new|new operator',
+                '4 The constructor call|constructor|()|parentheses',
+                '5 The import|import|import java.util.arraylist|java.util|import statement~Without import java.util.ArrayList; the declaration will not compile.'] }
             ]
           },
           {
@@ -531,7 +578,11 @@
                 '1 Method name|name|the name|same name',
                 '2 Parameter list|parameters|signature|parameter types|number of parameters|arguments|same parameters',
                 '5 Return type|return|same return type~Change it and the code will not compile.'],
-                x: ['Body|code|the body|implementation~The body is the part you change.', 'Parameter names|variable names~Names of parameters are free to change. Their types and order are not.'] }
+                x: ['Body|code|the body|implementation~The body is the part you change.', 'Parameter names|variable names~Names of parameters are free to change. Their types and order are not.'] },
+              { c: 'Ch 9', q: 'State one thing a subclass cannot use directly from its superclass.', a: [
+                '1 Private fields|private variables|private instance variables|private data|private members|private',
+                '3 Private methods|private helper methods|private method',
+                '5 Constructors|constructor|the constructor~Constructors are not inherited. A subclass writes its own and calls super(...).'] }
             ]
           },
           {
@@ -572,7 +623,12 @@
                 '1 One loop handles every type|one loop|same code for different objects|one list|one arraylist|treat objects the same|one method works for all|same code different types|handle different objects the same way|one collection',
                 '2 Easy to add new classes|add new classes|extensible|new types later|easy to extend|add new types|extend|flexibility|flexible',
                 '3 Less repeated code|less code|no duplicate code|reuse|code reuse|less duplication|reusability',
-                '5 Swap one implementation for another|swap implementations|replace a class|interchangeable|loose coupling|swap|easy to replace|decoupling~The caller depends on what the object can do, not on which class it is.'] }
+                '5 Swap one implementation for another|swap implementations|replace a class|interchangeable|loose coupling|swap|easy to replace|decoupling~The caller depends on what the object can do, not on which class it is.'] },
+              { c: 'Ch 10', q: 'State one thing a class must do to implement an interface.', a: [
+                '1 Write implements in the class header|implements|use implements|implements keyword|add implements',
+                '2 Define every method in the interface|implement all methods|write all the methods|define all methods|provide bodies|write the methods|implement every method|override all methods|implement the methods',
+                '4 Match each method header exactly|same signature|same parameters|match the signature|same name and parameters|same return type|match the headers',
+                '5 Make those methods public|public|public methods|declare them public~Interface methods are public, so the class’s versions must be too.'] }
             ]
           },
           {
@@ -624,7 +680,15 @@
                 '2 Bounds check|check the index|index < length|check the length|check bounds|check size|i < length|check the range',
                 '3 Null check|check for null|!= null|if not null|check null',
                 '4 Check for zero before dividing|check for zero|divide by zero check|!= 0|check divisor',
-                '5 hasNextInt|hasnext|has next int|hasnextdouble|scanner.hasnextint~Ask the Scanner whether the next token is a number before you read it.'] }
+                '5 hasNextInt|hasnext|has next int|hasnextdouble|scanner.hasnextint~Ask the Scanner whether the next token is a number before you read it.'] },
+              { c: 'Ch 11', q: 'State one kind of text that makes `Integer.parseInt` throw a NumberFormatException.', a: [
+                '1 Letters|abc|hello|text|a word|word|ten|a name',
+                '2 A decimal|3.5|1.5|2.5|decimal|decimal number|double|12.0',
+                '3 An empty string|""|empty|nothing|blank|empty string',
+                '4 Spaces|a space|space|whitespace|12 34',
+                '4 Symbols|$5|a symbol|punctuation|1,000|comma|symbol',
+                '5 A number too large for an int|too big|too large|3000000000|out of range|9999999999|too big for int|a huge number~The text is all digits, but the value does not fit in 32 bits.'],
+                x: ['-5|a negative number|negative~parseInt accepts a minus sign: "-5" becomes −5.'] }
             ]
           }
         ]

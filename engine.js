@@ -1,4 +1,4 @@
-/* Sevens engine: parsing, answer matching, daily selection. No DOM in this file. */
+/* Sevens engine: parsing, answer matching, quizzes, streaks. No DOM in this file. */
 (function (root) {
   'use strict';
 
@@ -10,7 +10,7 @@
     1: { name: 'Common', pts: 10 },
     0: { name: 'Miss', pts: 0 }
   };
-  var ROUND = 7;
+  var QUIZ = 4;   // prompts in one quiz
 
   /* ---------- keys ---------- */
 
@@ -176,35 +176,15 @@
     return { type: 'none' };
   }
 
-  /* ---------- daily selection ---------- */
+  /* ---------- quizzes and streaks ---------- */
 
-  function hash(str) {
-    var h = 1779033703 ^ str.length;
-    for (var i = 0; i < str.length; i++) {
-      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
-      h = (h << 13) | (h >>> 19);
-    }
-    h = Math.imul(h ^ (h >>> 16), 2246822507);
-    h = Math.imul(h ^ (h >>> 13), 3266489909);
-    return (h ^ (h >>> 16)) >>> 0;
-  }
-
-  function rng(seed) {
-    var a = seed >>> 0;
-    return function () {
-      a = (a + 0x6D2B79F5) | 0;
-      var t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  // Same unit + same date = same seven prompts, in the same order, for everyone.
-  function pick(unit, dateStr) {
-    var n = unit.prompts.length, idx = [], r = rng(hash(unit.id + '|' + dateStr)), i, j, t;
-    for (i = 0; i < n; i++) idx.push(i);
-    for (i = n - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
-    return idx.slice(0, Math.min(ROUND, n));
+  // A unit's prompts are dealt into fixed quizzes of QUIZ prompts each, like dealing cards:
+  // with 12 prompts, quiz 1 gets prompts 1, 4, 7, 10. Each quiz then spans the whole unit.
+  function quizzes(unit) {
+    var n = unit.prompts.length, k = Math.max(1, Math.floor(n / QUIZ)), out = [], i;
+    for (i = 0; i < k; i++) out.push([]);
+    for (i = 0; i < k * QUIZ; i++) out[i % k].push(i);
+    return out;
   }
 
   function dateStr(d) {
@@ -222,9 +202,9 @@
   }
 
   root.SevensEngine = {
-    TIERS: TIERS, ROUND: ROUND,
+    TIERS: TIERS, QUIZ: QUIZ,
     symKey: symKey, alKey: alKey, stem: stem,
     compile: compile, compilePrompt: compilePrompt, match: match,
-    pick: pick, dateStr: dateStr, streak: streak
+    quizzes: quizzes, dateStr: dateStr, streak: streak
   };
 })(typeof window !== 'undefined' ? window : globalThis);

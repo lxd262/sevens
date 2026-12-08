@@ -60,7 +60,12 @@
                 '1 Variable values|variables|values|variable|value of each variable',
                 '2 Output|printed output|outputs|what is printed',
                 '3 Condition results|condition|decision|decisions|conditions|true or false|comparison',
-                '5 Line or step number|line number|step|step number|iteration|line|pass~Numbering each row shows exactly when a value changed.'] }
+                '5 Line or step number|line number|step|step number|iteration|line|pass~Numbering each row shows exactly when a value changed.'] },
+              { c: 'B1.1.4', q: 'State one way to check that an algorithm is correct before you code it.', a: [
+                '1 Trace table|trace|tracing|trace it|hand trace',
+                '2 Test data|test cases|testing|test values|sample inputs|examples|try examples',
+                '3 Dry run|desk check|walk through|walkthrough|desk checking|step through it by hand',
+                '5 Boundary values|edge cases|boundary cases|extreme values|boundary|edge case|boundary testing~Try the smallest, the largest and the just-out-of-range inputs.'] }
             ]
           },
           {
@@ -420,7 +425,22 @@
                 '1 Table', '1 Row|rows', '1 Column|columns', '2 Record|records', '2 Field|fields',
                 '3 Attribute|attributes', '3 Entity', '4 Tuple|tuples',
                 '5 Relation~The formal name for a table.'],
-                x: ['Relationship~A relationship links two tables. A relation is the table itself.'] }
+                x: ['Relationship~A relationship links two tables. A relation is the table itself.'] },
+              { c: 'A3.2.7', q: 'State one reason to denormalize a database.', a: [
+                '1 Faster queries|faster reads|speed|performance|faster retrieval|read performance|quicker queries|faster',
+                '2 Fewer joins|less joins|avoid joins|no joins|reduce joins',
+                '3 Simpler queries|simpler sql|easier queries|simplicity',
+                '5 Reporting and analytics|reporting|analytics|data warehouse|read-heavy systems|reports|dashboards~Read-heavy systems accept some redundancy in exchange for speed.'] },
+              { c: 'A3.2.7', q: 'State one cost of denormalization.', a: [
+                '1 Redundancy|duplicate data|repeated data|data duplication|redundant data|duplication',
+                '2 Inconsistency|anomalies|update anomalies|inconsistent data|data integrity|integrity|anomaly',
+                '3 More storage|storage|more space|larger database|disk space',
+                '5 Slower or harder updates|slower writes|updates in several places|harder updates|write performance|slower updates|more complex updates|slower inserts~One fact now lives in several rows, and each must be changed.'] },
+              { c: 'A3.2.5', q: 'State one rule a table must follow to be in first normal form.', a: [
+                '1 Atomic values|atomic|one value per cell|single values|no multiple values in a cell|single value in each cell|indivisible values',
+                '2 No repeating groups|no repeated columns|repeating groups|no repeating columns|no repeated groups',
+                '3 A primary key|primary key|unique rows|each row unique|no duplicate rows|unique identifier|key',
+                '5 One type of data in each column|same data type in a column|each column one type|consistent data type|same type|one data type per column~Every value in a column comes from the same domain.'] }
             ]
           },
           {
@@ -543,7 +563,25 @@
                 '2 Machine learning|ai|training neural networks|neural networks|deep learning|ml|training ai|ai training|image generation|artificial intelligence',
                 '3 Video editing|video encoding|video processing|video|image processing',
                 '4 Cryptocurrency mining|crypto mining|mining|bitcoin mining|crypto',
-                '5 Scientific simulation|simulation|simulations|weather modelling|physics simulation|scientific computing|modelling~Many small calculations that can all run in parallel.'] }
+                '5 Scientific simulation|simulation|simulations|weather modelling|physics simulation|scientific computing|modelling~Many small calculations that can all run in parallel.'] },
+              { c: 'A1.1.4', q: 'State one property used to compare primary memory with secondary storage.', a: [
+                '1 Volatility|volatile|keeps data without power|loses data when power is off|non-volatile|persistence',
+                '1 Speed|access speed|access time|faster|read speed',
+                '2 Capacity|size|storage capacity|how much it holds',
+                '3 Cost|price|cost per gigabyte|cost per gb|cost per byte',
+                '5 Direct access by the CPU|cpu access|directly accessible|accessed directly by the cpu|proximity to the cpu|location~The CPU reads primary memory directly. Data in secondary storage must be loaded into RAM first.'] },
+              { c: 'A1.1.5', q: 'State one register that changes during the fetch stage.', a: [
+                '1 Program counter (PC)',
+                '2 Memory address register (MAR)',
+                '3 Memory data register (MDR)|mbr|memory buffer register',
+                '5 Instruction register (IR)|cir|current instruction register~The fetched instruction is copied from the MDR into the IR, ready to decode.'],
+                x: ['Accumulator|ac|acc~The accumulator changes in the execute stage, not during fetch.'] },
+              { c: 'A1.1.4', q: 'State one term used to describe how a cache behaves.', a: [
+                '1 Cache hit|hit',
+                '2 Cache miss|miss',
+                '3 Cache levels|l1|l2|l3|levels|level 1|level 2|level 3',
+                '4+ Locality of reference|locality|temporal locality|spatial locality',
+                '5 Hit rate|hit ratio|miss rate~The share of requests served from the cache. Higher means faster.'] }
             ]
           },
           {
@@ -724,7 +762,26 @@
                 '1 Cloud computing|cloud|the cloud',
                 '3 Distributed systems|distributed|distributed computing|distributed system',
                 '4 Edge computing|edge',
-                '5 Mobile networks|mobile|4g|5g|cellular|cellular network|mobile network|lte~Cell towers handing your connection over as you move.'] }
+                '5 Mobile networks|mobile|4g|5g|cellular|cellular network|mobile network|lte~Cell towers handing your connection over as you move.'] },
+              { c: 'A2.2.3', q: 'State one advantage of a client–server network over peer-to-peer.', a: [
+                '1 Central control|centralised management|central management|centralized management|easier to manage|central administration|control',
+                '2 Better security|security|central security|access control',
+                '3 Central backup|backups|backup|easier backup|centralised backup',
+                '4 Scalability|scales better|scalable|handles more users',
+                '5 Central updates|easier updates|software updates in one place|updates|one place to update|maintenance~Update the server once and every client sees the change.'] },
+              { c: 'A2.3.3', q: 'State one step in packet switching.', a: [
+                '1 Split the data into packets|split|break into packets|divide into packets|packetize|splitting',
+                '2 Add a header|header|add addresses|label packets|add source and destination|add sequence numbers|addressing',
+                '2 Route each packet independently|routing|route|routers forward packets|independent routes|different routes|forwarding',
+                '3 Reassemble in order|reassemble|reassembly|put back in order|reorder|rebuild the message',
+                '5 Resend lost packets|retransmit|resend|request missing packets|retransmission|error checking|acknowledgement|check for errors~The receiver checks what arrived, and anything missing or corrupted is sent again.'] },
+              { c: 'A2.1.4', q: 'State one feature of TCP that UDP does not have.', a: [
+                '1 Reliable delivery|reliability|reliable|guaranteed delivery|acknowledgements|acknowledgments|acks',
+                '2 Ordered delivery|ordering|in order|sequence numbers|packets in order|sequencing',
+                '3 A connection|handshake|connection-oriented|three-way handshake|connection|connection oriented',
+                '3 Retransmission|resend lost packets|resending|error recovery|error correction',
+                '5 Flow control|congestion control|flow and congestion control~TCP slows down when the receiver or the network cannot keep up.'],
+                x: ['Speed|faster|low latency|fast~That is UDP’s advantage: it skips the checks.'] }
             ]
           },
           {
@@ -785,7 +842,14 @@
                 '3 Man-in-the-middle attack|mitm|man in the middle',
                 '4 Denial of service|dos|ddos|denial-of-service',
                 '4 Spoofing|ip spoofing|impersonation|phishing',
-                '5 Port scanning|port scan|open ports|scanning~An attacker probing for open ports. A firewall closes the ones you do not need.'] }
+                '5 Port scanning|port scan|open ports|scanning~An attacker probing for open ports. A firewall closes the ones you do not need.'] },
+              { c: 'A2.4.1', q: 'State one limitation of a firewall.', a: [
+                '1 Phishing and social engineering|phishing|social engineering|human error|users clicking links|tricking users',
+                '2 Insider threats|insiders|internal attacks|attacks from inside|inside the network|internal threats',
+                '3 Malware already inside|usb|infected usb|malware on a usb drive|viruses already inside|malware|viruses',
+                '3 Wrong or outdated rules|misconfiguration|bad rules|configuration|needs updating|rules must be maintained|outdated rules',
+                '4 Encrypted traffic|encrypted data|cannot read encrypted packets|https traffic|encryption',
+                '5 Slower traffic|performance|slows the network|latency|speed|bottleneck|slower network~Every packet is inspected, and that takes time.'] }
             ]
           },
           {

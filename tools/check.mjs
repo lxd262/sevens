@@ -24,7 +24,7 @@ for (const course of courses) {
     for (const u of g.units) {
       if (ids.has(u.id)) err(`duplicate unit id ${u.id}`);
       ids.add(u.id);
-      if (u.prompts.length < E.ROUND) err(`${u.id}: only ${u.prompts.length} prompts (need ${E.ROUND})`);
+      if (u.prompts.length < 2 * E.QUIZ || u.prompts.length % E.QUIZ) err(`${u.id}: ${u.prompts.length} prompts (need 8 or 12: quizzes of ${E.QUIZ})`);
       u.prompts.forEach((p, pi) => {
         nPrompts++;
         const where = `${u.id} #${pi + 1} "${p.q.slice(0, 48)}"`;
@@ -136,17 +136,20 @@ for (const [uid, start, input, type, display] of cases) {
   }
 }
 
-// Daily selection: stable for a date, seven prompts, no repeats.
+// Quizzes: every prompt is used exactly once, in quizzes of equal size.
+let nQuizzes = 0;
 for (const id of ids) {
-  const a = E.pick(units[id], '2026-12-08'), b = E.pick(units[id], '2026-12-08');
-  if (a.join() !== b.join()) err(`${id}: pick is not stable`);
-  if (a.length !== E.ROUND || new Set(a).size !== a.length) err(`${id}: pick gave ${a}`);
+  const qs = E.quizzes(units[id]);
+  nQuizzes += qs.length;
+  const flat = qs.flat();
+  if (qs.some((q) => q.length !== E.QUIZ)) err(`${id}: a quiz is not ${E.QUIZ} prompts`);
+  if (new Set(flat).size !== units[id].prompts.length) err(`${id}: quizzes do not cover every prompt once`);
 }
 // Streak arithmetic.
 if (E.streak({ '2026-12-08': 1, '2026-12-07': 1, '2026-12-05': 1 }, '2026-12-08') !== 2) err('streak: expected 2');
 if (E.streak({ '2026-12-07': 1 }, '2026-12-08') !== 1) err('streak: yesterday should count');
 if (E.streak({ '2026-12-06': 1 }, '2026-12-08') !== 0) err('streak: two days ago should not count');
 
-console.log(`\n${ids.size} units · ${nPrompts} prompts · ${nAnswers} answers · ${cases.length} matching cases`);
+console.log(`\n${ids.size} units · ${nQuizzes} quizzes · ${nPrompts} prompts · ${nAnswers} answers · ${cases.length} matching cases`);
 console.log(errors ? `${errors} error(s), ${warnings} warning(s)` : `All checks passed (${warnings} warning(s))`);
 process.exit(errors ? 1 : 0);
